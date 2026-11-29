@@ -25,10 +25,10 @@ jobs:
     env:
       AUI_VERSION: ${{ inputs.version || '0.13.1' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
       - name: Verify published package identity and install
@@ -65,13 +65,13 @@ jobs:
       DISABLE_TELEMETRY: '1'
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.15.0'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Verify extracted source archive
@@ -109,3 +109,37 @@ jobs:
           claude plugin list --json > "$RUNNER_TEMP/absoluteui-uninstalled.json"
           node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));require("assert").ok(!a.some(x=>x.id==="absoluteui@kasadara-absoluteui"))' "$RUNNER_TEMP/absoluteui-uninstalled.json"
           claude plugin marketplace remove kasadara-absoluteui
+  compile-fixtures:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      AUI_VERSION: ${{ inputs.version || '0.13.1' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - name: Compile native TypeScript and strict Angular templates against published packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$AUI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Enter an exact stable version'; exit 1; }
+          fixture="$RUNNER_TEMP/absoluteui compile fixture"
+          mkdir -p "$fixture"
+          cp tests/fixtures/* "$fixture/"
+          cd "$fixture"
+          printf '{"private":true,"type":"module"}\n' > package.json
+          npm install --save-exact --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ \
+            "@absoluteui/components@$AUI_VERSION" "@absoluteui/angular@$AUI_VERSION" "@absoluteui/mcp@$AUI_VERSION" \
+            @angular/core@22.3.0 @angular/common@22.3.0 @angular/forms@22.3.0 @angular/cdk@22.3.0 \
+            @angular/router@22.3.0 @angular/platform-browser@22.3.0 @angular/compiler@22.3.0 \
+            @angular/compiler-cli@22.3.0 typescript@6.0.3 rxjs@7.8.2 tslib@2.8.1
+          node "$GITHUB_WORKSPACE/scripts/resolve-mcp.mjs" --check
+          node node_modules/typescript/bin/tsc -p native.tsconfig.json
+          node node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js -p angular.tsconfig.json
+          test -s out/native/native.js
+          test -s out/angular/angular.js
+          echo 'Native TypeScript and Angular AOT compilation passed.'

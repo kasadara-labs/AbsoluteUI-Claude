@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noEmitOnError": true,
+    "skipLibCheck": false,
+    "types": [],
+    "experimentalDecorators": true,
+    "outDir": "out/angular"
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": true,
+    "compilationMode": "full"
+  },
+  "files": [
+    "angular.ts"
+  ]
+}

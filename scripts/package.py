@@ -7,7 +7,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
 paths = [ROOT / x for x in ('README.md', 'LICENSE', 'NOTICE', 'PRIVACY.md', 'SECURITY.md', 'CHANGELOG.md', 'package.json', '.mcp.json', '.gitignore')]
-for folder, pattern in (('.claude-plugin', '*.json'), ('.github/workflows', '*.yml'), ('skills', '*/SKILL.md'), ('agents', '*.md'), ('scripts', '*.mjs'), ('scripts', '*.py'), ('tests', '*.mjs'), ('docs', '*.md')):
+for folder, pattern in (('.claude-plugin', '*.json'), ('.github/workflows', '*.yml'), ('skills', '*/SKILL.md'), ('agents', '*.md'), ('scripts', '*.mjs'), ('scripts', '*.py'), ('tests', '*.mjs'), ('tests/fixtures', '*.ts'), ('tests/fixtures', '*.json'), ('docs', '*.md')):
     paths.extend((ROOT / folder).glob(pattern))
 out = ROOT / 'dist'
 out.mkdir(exist_ok=True)

@@ -48,6 +48,10 @@ export function resolveMcp(project) {
   if(relative(dirname(entry),content)!=='content.json' || !statSync(content).isFile()) throw Error('MCP documentation bundle must be a regular file inside the installed package.');
   return {root,entry,version:mcp.manifest.version,packages:Object.fromEntries(versions)};
 }
+// Windows environment variable names are case-insensitive; strip all spellings.
+export function childEnvironment(source=process.env) {
+  return Object.fromEntries(Object.entries(source).filter(([key])=>!['NODE_OPTIONS','NODE_PATH'].includes(key.toUpperCase())));
+}
 export function main(argv=process.argv.slice(2)) {
   try {
     if(!supportedNode(process.versions.node)) throw Error('Requires Node.js ^22.22.3 or >=24.15.0 (stable release).');
@@ -56,7 +60,7 @@ export function main(argv=process.argv.slice(2)) {
     if(argv.includes('--check')) { console.log(JSON.stringify(info,null,2)); return; }
     // Inherit stdio directly to preserve MCP framing. Strip Node injection variables;
     // no shell, no npm execution, no network fetch, no automatic dependency installation.
-    const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!['NODE_OPTIONS','NODE_PATH'].includes(key.toUpperCase())));
+    const env=childEnvironment();
     const child=spawn(process.execPath,[info.entry],{cwd:info.root,stdio:'inherit',env,shell:false,windowsHide:true});
     const onSignal=s=>{try{child.kill(s)}catch{}};
     const term=()=>onSignal('SIGTERM'), intr=()=>onSignal('SIGINT');
