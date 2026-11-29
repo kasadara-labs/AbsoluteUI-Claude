@@ -47,8 +47,8 @@ jobs:
           if ($meta.dist.integrity -notmatch '^sha512-[A-Za-z0-9+/]+=*$') { throw 'Missing SHA-512 package integrity' }
           npm install --prefix "$fixture" --save-dev --save-exact --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ "$spec"
           if ($LASTEXITCODE -ne 0) { throw 'MCP installation failed' }
-          $lock = Get-Content (Join-Path $fixture 'package-lock.json') -Raw | ConvertFrom-Json
-          $installed = $lock.packages.'node_modules/@absoluteui/mcp'
+          $lock = Get-Content (Join-Path $fixture 'package-lock.json') -Raw | ConvertFrom-Json -AsHashtable
+          $installed = $lock['packages']['node_modules/@absoluteui/mcp']
           if ($installed.integrity -ne $meta.dist.integrity -or $installed.version -ne $env:AUI_VERSION) { throw 'Installed lockfile does not match registry metadata' }
           Write-Host "Verified package version $($meta.version) and integrity $($meta.dist.integrity)"
           $env:CLAUDE_PROJECT_DIR = $fixture
