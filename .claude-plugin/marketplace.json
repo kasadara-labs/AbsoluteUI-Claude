@@ -1,0 +1,15 @@
+{
+  "name": "kasadara-absoluteui",
+  "owner": {
+    "name": "Kasadara Technology Solutions Pvt Ltd"
+  },
+  "plugins": [
+    {
+      "name": "absoluteui",
+      "source": "./",
+      "description": "Version-aware AbsoluteUI development workflows and local MCP integration.",
+      "version": "0.2.0"
+    }
+  ],
+  "description": "Official AbsoluteUI development workflows and version-matched local MCP integration for Claude Code."
+}

@@ -1,0 +1,20 @@
+{
+  "name": "absoluteui",
+  "version": "0.2.0",
+  "description": "Build and maintain enterprise UIs with version-matched AbsoluteUI documentation, component APIs, validation and specialized development workflows.",
+  "author": {
+    "name": "Kasadara Technology Solutions Pvt Ltd"
+  },
+  "homepage": "https://aui.kasadara.com/",
+  "license": "Apache-2.0",
+  "keywords": [
+    "absoluteui",
+    "angular",
+    "typescript",
+    "enterprise-ui",
+    "accessibility",
+    "dashboard",
+    "design-system"
+  ],
+  "repository": "https://github.com/kasadara-labs/AbsoluteUI-Claude"
+}
