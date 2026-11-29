@@ -6,6 +6,6 @@ assert.equal(p.name,'absoluteui'); assert.equal(p.version,pkg.version); assert.e
 assert.deepEqual(c.mcpServers.absoluteui,{type:'stdio',command:'node',args:['${CLAUDE_PLUGIN_ROOT}/scripts/resolve-mcp.mjs']});
 for(const dir of ['skills','agents']) {
  const items=readdirSync(new URL(dir+'/',root)); assert.equal(items.length,dir==='skills'?12:5);
- for(const item of items){const name=dir==='skills'?item:item.replace(/\.md$/,'');const body=read(dir+'/'+item+(dir==='skills'?'/SKILL.md':'')); assert.ok(body.startsWith('---\nname: '+name+'\n')); assert.match(body,/\ndescription: .+\n/);assert.match(body,/\n---\n/);}
+ for(const item of items){const name=dir==='skills'?item:item.replace(/\.md$/,'');const body=read(dir+'/'+item+(dir==='skills'?'/SKILL.md':'')).replace(/\r\n/g,'\n'); assert.ok(body.startsWith('---\nname: '+name+'\n')); assert.match(body,/\ndescription: .+\n/);assert.match(body,/\n---\n/);}
 }
 console.log('Manifest, skill and agent structural checks passed.');
