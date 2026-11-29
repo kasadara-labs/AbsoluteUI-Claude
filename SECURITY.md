@@ -1,0 +1,3 @@
+# Security
+
+Install the plugin and matching MCP only from a trusted, approved source. The launcher runs installed JavaScript as the invoking user; it is not a sandbox, does not validate package signatures, and assumes the project and its dependencies are trusted. It does not install dependencies or run a shell. Claude Code's permissions govern agent actions; prompt instructions alone cannot enforce security. Use least privilege and review diffs. Report suspected vulnerabilities privately to security@kasadara.com. Do not send secrets or real customer records. The upstream policy is at https://aui.kasadara.com/security/.

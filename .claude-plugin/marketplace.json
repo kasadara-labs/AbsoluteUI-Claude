@@ -1,0 +1,14 @@
+{
+  "name": "kasadara-absoluteui",
+  "owner": {
+    "name": "Kasadara Technology Solutions Pvt Ltd"
+  },
+  "plugins": [
+    {
+      "name": "absoluteui",
+      "source": "./",
+      "description": "Version-aware AbsoluteUI development workflows and local MCP integration.",
+      "version": "0.2.0"
+    }
+  ]
+}

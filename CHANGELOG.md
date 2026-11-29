@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.2.0 - Foundation release candidate
+
+- Harden installed MCP manifest, binary and documentation-bundle validation.
+- Expand launcher tests for invalid identities, versions, missing artifacts and symlink escapes.
+- Add opt-in live MCP CI, deterministic archive packaging and SHA-256 integrity checks.
+- Configure the actual GitHub marketplace repository.
+- Real MCP, Claude Code and cross-platform execution remain release gates.
+
+
+## 0.1.0 (release candidate)
+
+- Version-matched local MCP launcher, plugin and marketplace manifests.
+- Twelve workflow skills, five specialist agents, structural and launcher tests.
+- Live MCP smoke test and cross-platform CI configuration.
+- Remote connector and desktop extension deferred pending deployment and verification.
