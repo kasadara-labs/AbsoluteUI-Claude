@@ -56,7 +56,7 @@ export function main(argv=process.argv.slice(2)) {
     if(argv.includes('--check')) { console.log(JSON.stringify(info,null,2)); return; }
     // Inherit stdio directly to preserve MCP framing. Strip Node injection variables;
     // no shell, no npm execution, no network fetch, no automatic dependency installation.
-    const env={...process.env}; delete env.NODE_OPTIONS; delete env.NODE_PATH;
+    const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!['NODE_OPTIONS','NODE_PATH'].includes(key.toUpperCase())));
     const child=spawn(process.execPath,[info.entry],{cwd:info.root,stdio:'inherit',env,shell:false,windowsHide:true});
     const onSignal=s=>{try{child.kill(s)}catch{}};
     const term=()=>onSignal('SIGTERM'), intr=()=>onSignal('SIGINT');

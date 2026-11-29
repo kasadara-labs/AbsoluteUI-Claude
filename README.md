@@ -7,13 +7,13 @@ A Claude Code plugin that reuses the official, local `@absoluteui/mcp` knowledge
 ## Install locally
 
 1. Install a supported stable Node.js version: 22.22.3 or newer in the 22 line, or 24.15.0 or newer.
-2. In the consuming project, inspect the installed `@absoluteui/*` versions. Install the same exact MCP version using the project's approved registry. For example, for 0.13.0:
+2. In the consuming project, inspect the installed `@absoluteui/*` versions. Install the same exact MCP version using the project's approved registry. For example, for 0.13.1:
 
    ```sh
-   npm install --save-dev --save-exact @absoluteui/mcp@0.13.0
+   npm install --save-dev --save-exact @absoluteui/mcp@0.13.1
    ```
 
-   This version was verified in the upstream source, not verified as available in every registry. The upstream package manifest also declares a Kasadara Azure Artifacts publish registry. Use your existing approved registry setup; do not replace it merely to install this plugin.
+   This version was verified in the upstream source, not verified as available in every registry. Upstream main now declares public npm publishing; a published artifact is verified separately by integration CI. Keep using your approved registry.
 3. Extract this repository and run from the consuming project (not the plugin folder):
 
    ```sh
@@ -53,11 +53,11 @@ For diagnostics run `node /absolute/path/to/absoluteui-claude/scripts/resolve-mc
 
 ## Validation
 
-Run `npm run verify` in the plugin repository. For a real MCP smoke test, run `node /absolute/path/to/absoluteui-claude/scripts/smoke-mcp.mjs` from a consuming project with the real MCP installed and a supported Node version. It initializes the actual server and checks the documented tools, prompts and resources. Also run `claude plugin validate /absolute/path/to/absoluteui-claude` with a current CLI and exercise the evaluation cases in `docs/evaluations.md`. The CI workflow checks structure and launcher tests on Windows, macOS and Linux. The manually dispatched live-MCP workflow tests the real published artifact on each platform using the public npm registry; use the documented local smoke test for a private registry. The packaging script writes a deterministic ZIP and SHA-256 digest to `dist/`. The release candidate must not be represented as certified until these gates pass. See `docs/release-gates.md` for required pre-release checks.
+Run `npm run verify` in the plugin repository. For a real MCP smoke test, run `node /absolute/path/to/absoluteui-claude/scripts/smoke-mcp.mjs` from a consuming project with the real MCP installed and a supported Node version. It initializes the actual server and checks the documented tools, prompts and resources. Also run `claude plugin validate /absolute/path/to/absoluteui-claude` with a current CLI and exercise the evaluation cases in `docs/evaluations.md`. The CI workflow checks structure and launcher tests on Windows, macOS and Linux. The Foundation integration workflow runs on pull requests and can also be dispatched manually. It verifies the exact published MCP package and lockfile integrity, executes the real protocol smoke on the supported Node/OS matrix, then independently validates and exercises the extracted archive using the pinned Claude CLI. Use the local smoke test for a private registry. The CLI job uses a temporary configuration and no model credentials; it does not establish authenticated agent behavior. The packaging script writes a deterministic ZIP and SHA-256 digest to `dist/`. The release candidate must not be represented as certified until these gates pass. See `docs/release-gates.md` for required pre-release checks.
 
 ## References
 
-- https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI/tree/main/packages/mcp
+- https://github.com/kasadara-labs/AbsoluteUI/tree/main/packages/mcp
 - https://aui.kasadara.com/docs/guides/ai-assistants/
 - https://code.claude.com/docs/en/plugins
 - https://code.claude.com/docs/en/mcp

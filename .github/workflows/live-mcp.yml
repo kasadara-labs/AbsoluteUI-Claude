@@ -1,15 +1,21 @@
-name: Live AbsoluteUI MCP (manual)
+name: Foundation integration
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
         description: Exact published AbsoluteUI MCP version in the public npm registry
         required: true
-        default: '0.13.0'
+        default: '0.13.1'
 permissions:
   contents: read
+concurrency:
+  group: foundation-integration-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -17,21 +23,89 @@ jobs:
         node: ['22.22.3', '24.15.0']
     runs-on: ${{ matrix.os }}
     env:
-      AUI_VERSION: ${{ inputs.version }}
+      AUI_VERSION: ${{ inputs.version || '0.13.1' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Install verified version into isolated fixture and run live smoke
+      - name: Verify published package identity and install
+        shell: pwsh
+        run: |
+          if ($env:AUI_VERSION -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Enter an exact stable version' }
+          $spec = "@absoluteui/mcp@$($env:AUI_VERSION)"
+          $fixture = Join-Path $env:RUNNER_TEMP 'absoluteui smoke'
+          New-Item -ItemType Directory -Force -Path $fixture | Out-Null
+          Set-Content -Path (Join-Path $fixture 'package.json') -Value '{"private":true}' -Encoding utf8NoBOM
+          $raw = npm view $spec --json --registry=https://registry.npmjs.org/ --fetch-retries=1
+          if ($LASTEXITCODE -ne 0) { throw "Cannot resolve $spec from the public npm registry" }
+          $meta = ($raw -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($meta.name -ne '@absoluteui/mcp' -or $meta.version -ne $env:AUI_VERSION) { throw 'Registry package identity mismatch' }
+          if ($meta.repository.url -notmatch '^git\+https://github\.com/(kasadara-labs|Kasadara-Technology-Solutions-Pvt-Ltd)/AbsoluteUI\.git$') { throw 'Unexpected package repository' }
+          if ($meta.dist.integrity -notmatch '^sha512-[A-Za-z0-9+/]+=*$') { throw 'Missing SHA-512 package integrity' }
+          npm install --prefix "$fixture" --save-dev --save-exact --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ "$spec"
+          if ($LASTEXITCODE -ne 0) { throw 'MCP installation failed' }
+          $lock = Get-Content (Join-Path $fixture 'package-lock.json') -Raw | ConvertFrom-Json
+          $installed = $lock.packages.'node_modules/@absoluteui/mcp'
+          if ($installed.integrity -ne $meta.dist.integrity -or $installed.version -ne $env:AUI_VERSION) { throw 'Installed lockfile does not match registry metadata' }
+          Write-Host "Verified package version $($meta.version) and integrity $($meta.dist.integrity)"
+          $env:CLAUDE_PROJECT_DIR = $fixture
+          node scripts/resolve-mcp.mjs --check
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher resolution failed' }
+          npm run test:integration
+          if ($LASTEXITCODE -ne 0) { throw 'MCP smoke failed' }
+  claude-cli:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_CLI_VERSION: '2.1.332'
+      DISABLE_AUTOUPDATER: '1'
+      DISABLE_TELEMETRY: '1'
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify extracted source archive
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$AUI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Enter an exact stable version'; exit 1; }
-          fixture="$RUNNER_TEMP/absoluteui smoke"
-          mkdir -p "$fixture"
-          printf '{"private":true}\n' > "$fixture/package.json"
-          npm install --prefix "$fixture" --save-dev --save-exact --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ "@absoluteui/mcp@$AUI_VERSION"
-          export CLAUDE_PROJECT_DIR="$fixture"
-          node scripts/resolve-mcp.mjs --check
-          npm run test:integration
+          python scripts/package.py
+          (cd dist && sha256sum --check *.sha256)
+          mkdir -p "$RUNNER_TEMP/absoluteui archive"
+          python -m zipfile -e dist/absoluteui-claude-0.2.0.zip "$RUNNER_TEMP/absoluteui archive"
+          cd "$RUNNER_TEMP/absoluteui archive/absoluteui-claude"
+          npm run verify
+      - name: Strict Claude CLI validation and local marketplace lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/absoluteui claude config"
+          mkdir -p "$CLAUDE_CONFIG_DIR"
+          npm install -g --no-audit --no-fund --registry=https://registry.npmjs.org/ "@anthropic-ai/claude-code@$CLAUDE_CLI_VERSION"
+          claude --version
+          root="$RUNNER_TEMP/absoluteui archive/absoluteui-claude"
+          claude plugin validate "$root" --strict
+          claude plugin validate "$root/.claude-plugin/plugin.json" --strict
+          claude plugin validate "$root/.claude-plugin/marketplace.json" --strict
+          mkdir -p "$RUNNER_TEMP/absoluteui consumer"
+          cd "$RUNNER_TEMP/absoluteui consumer"
+          claude plugin marketplace add "$root"
+          claude plugin install absoluteui@kasadara-absoluteui --scope user
+          claude plugin list --json > "$RUNNER_TEMP/absoluteui-installed.json"
+          node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const p=a.find(x=>x.id==="absoluteui@kasadara-absoluteui");require("assert").ok(p?.enabled && !(p.errors?.length) && p.version==="0.2.0")' "$RUNNER_TEMP/absoluteui-installed.json"
+          claude plugin details absoluteui@kasadara-absoluteui
+          claude plugin marketplace update kasadara-absoluteui
+          claude plugin update absoluteui@kasadara-absoluteui --scope user
+          claude plugin uninstall absoluteui@kasadara-absoluteui --scope user
+          claude plugin list --json > "$RUNNER_TEMP/absoluteui-uninstalled.json"
+          node -e 'const a=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));require("assert").ok(!a.some(x=>x.id==="absoluteui@kasadara-absoluteui"))' "$RUNNER_TEMP/absoluteui-uninstalled.json"
+          claude plugin marketplace remove kasadara-absoluteui

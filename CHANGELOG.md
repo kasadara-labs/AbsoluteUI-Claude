@@ -2,6 +2,10 @@
 
 ## 0.2.0 - Foundation release candidate
 
+- Normalize CRLF for structural validation and add four regression tests.
+- Run the published-package MCP contract and extracted-archive Claude CLI lifecycle checks on pull requests; pin the tested upstream and CLI versions.
+- Update the upstream source reference and public-registry information; document remaining signed-in behavioral and supply-chain gates.
+
 - Harden installed MCP manifest, binary and documentation-bundle validation.
 - Expand launcher tests for invalid identities, versions, missing artifacts and symlink escapes.
 - Add opt-in live MCP CI, deterministic archive packaging and SHA-256 integrity checks.
