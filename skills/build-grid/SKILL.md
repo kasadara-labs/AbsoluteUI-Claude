@@ -20,3 +20,7 @@ Compare data-table and data-grid against documented capabilities. Confirm row id
 ### Oversized Data Grid documentation
 
 MCP 0.13.1 and 0.13.2 may omit AuiDataGrid even when its declaration is selected, or truncate the native options section. Retrieve matching installed public entry-point declarations for @absoluteui/angular/data-grid or @absoluteui/components/data-grid and referenced public types, then run strict template/type compilation. Do not substitute Data Table merely because the MCP response is incomplete; select by requirements and verified capabilities. If matching evidence is unavailable, disclose the gap and do not fabricate signatures.
+
+## Version-aware MCP capabilities
+
+On an installed MCP version exposing the 0.13.3 tool schemas, use get_component with one section and get_angular with one declaration; follow pagination.nextPage to retrieve all relevant pages, preserving order. For dashboard generation or review, retrieve get_schema.builtInWidgets and validate_dashboard; treat uncheckedWidgets as unverified custom-widget options, not a full pass. Declare customWidgetTypes only when verified from the consuming application's registry. Use the installed public types, real compiler, and runtime tests where applicable. Older 0.13.1/0.13.2 limitations remain: use installed public declarations for omitted Data Grid members, independently check dashboard widget contracts, and cross-check false Angular diagnostics without weakening accessibility. Later versions require capability discovery; never infer behavior from a version number alone.

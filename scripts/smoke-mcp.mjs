@@ -84,7 +84,7 @@ try {
   if(expectedVersion==='0.13.3')await regression133(call,async(name,args,pattern)=>{
     const r=await send('tools/call',{name,arguments:args});
     assert.equal(r.isError,true,JSON.stringify(r));
-    assert.match(JSON.stringify(r.content),pattern);
+    assert.match(r.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'),pattern);
   });
   else console.log('0.13.3-specific regressions not executed for '+expectedVersion+'; baseline only');
   const {prompts}=await send('prompts/list');

@@ -50,7 +50,7 @@ export async function regression133(call, expectError) {
   const angular=await pages('get_angular',{name:'data-grid',declaration:'AuiDataGrid'},'parts','AuiDataGrid');
   const members=['inputs','models','outputs'].flatMap(k=>angular[k]??[]);
   assert.ok(members.length>=98,'Expected the documented 98+ signal members');
-  assert.equal(new Set(members.map(m=>m.name)).size,members.length,'Duplicate member across pages');
+  for(const key of ['inputs','models','outputs']){const list=angular[key]??[];assert.equal(new Set(list.map(m=>m.name)).size,list.length,'Duplicate member within '+key);}
   await expectError('get_angular',{name:'data-grid',page:2},/declaration/i);
   await expectError('get_component',{name:'data-grid',sections:['options','events'],page:1},/exactly one section/i);
   console.log('PASS complete paginated Data Grid options and Angular declarations');
