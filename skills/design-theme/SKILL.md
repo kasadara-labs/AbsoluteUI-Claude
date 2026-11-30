@@ -16,3 +16,7 @@ description: Create or adjust AbsoluteUI themes, component tokens, high contrast
 ## Specialized procedure
 
 Retrieve `get_tokens` and theme API/guides. Inventory existing tokens before proposing semantic changes. Preserve focus indicators and contrast in default, dark and high-contrast themes. Prefer supported tokens over overriding component internals. Verify CSS import order, scoping, contrast and theme switching. Provide a token delta and distinguish measured contrast from untested assumptions.
+
+### Theme completeness
+
+A partial ThemeDefinition token map may compile and pass validate_usage yet fail runtime registration. Verify matching installed APIs; prefer the supported deriveFamily workflow (or documented equivalent), assess compliance and validate complete theme registration in a suitable local runtime. Verify registered names or documented CSS-only variants. Do not infer rendered accessibility from token checks.

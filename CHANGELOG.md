@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Document evaluated upstream MCP limitations; strengthen dashboard, grid, theme and form workflow verification guidance. Track upstream fixes separately.
+
 ## 0.2.0 - Foundation release candidate
 
 - Add published-library native TypeScript and strict Angular AOT compile fixtures, signed-in evaluation procedure, and a child environment regression test.
