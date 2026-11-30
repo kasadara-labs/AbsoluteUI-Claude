@@ -1,16 +1,16 @@
 # AbsoluteUI for Claude
 
-Release candidate 0.2.0 | Kasadara Technology Solutions Pvt Ltd | Apache-2.0
+Release candidate 0.3.0 | Kasadara Technology Solutions Pvt Ltd | Apache-2.0
 
 A Claude Code plugin that reuses the official, local `@absoluteui/mcp` knowledge engine. It provides 12 skills and five specialist agents without a second copy of the AbsoluteUI APIs. The launcher never runs npm or downloads code. No remote connector is configured or advertised by this release.
 
 ## Install locally
 
 1. Install a supported stable Node.js version: 22.22.3 or newer in the 22 line, or 24.15.0 or newer.
-2. In the consuming project, inspect the installed `@absoluteui/*` versions. Install the same exact MCP version using the project's approved registry. For example, for 0.13.1:
+2. In the consuming project, inspect the installed `@absoluteui/*` versions. Install the same exact MCP version using the project's approved registry. For example, for 0.13.3:
 
    ```sh
-   npm install --save-dev --save-exact @absoluteui/mcp@0.13.1
+   npm install --save-dev --save-exact @absoluteui/mcp@0.13.3
    ```
 
    This version was verified in the upstream source, not verified as available in every registry. Upstream main now declares public npm publishing; a published artifact is verified separately by integration CI. Keep using your approved registry.
@@ -55,9 +55,11 @@ For diagnostics run `node /absolute/path/to/absoluteui-claude/scripts/resolve-mc
 
 Run `npm run verify` in the plugin repository. For a real MCP smoke test, run `node /absolute/path/to/absoluteui-claude/scripts/smoke-mcp.mjs` from a consuming project with the real MCP installed and a supported Node version. It initializes the actual server and checks the documented tools, prompts and resources. Also run `claude plugin validate /absolute/path/to/absoluteui-claude` with a current CLI and exercise the evaluation cases in `docs/evaluations.md`. The CI workflow checks structure and launcher tests on Windows, macOS and Linux. The Foundation integration workflow runs on pull requests and can also be dispatched manually. It verifies the exact published MCP package and lockfile integrity, executes the real protocol smoke on the supported Node/OS matrix, then independently validates and exercises the extracted archive using the pinned Claude CLI. Use the local smoke test for a private registry. The CLI job uses a temporary configuration and no model credentials; it does not establish authenticated agent behavior. A separate job compiles hand-written native TypeScript and strict Angular template fixtures against the published packages. These fixtures do not certify generated applications; see `docs/evaluations.md` for signed-in behavioral testing. The packaging script writes a deterministic ZIP and SHA-256 digest to `dist/`. The release candidate must not be represented as certified until these gates pass. See `docs/release-gates.md` for required pre-release checks.
 
-## Known MCP limitations and workarounds
+## MCP 0.13.3 capabilities and older-version workarounds
 
-Authenticated evaluation of the plugin against MCP 0.13.1, with negative probes repeated at 0.13.2, reported the following upstream issues. Track fixes in [AbsoluteUI issue #1](https://github.com/kasadara-labs/AbsoluteUI/issues/1). This plugin guidance mitigates, but does not repair, the upstream defects.
+Upstream 0.13.3 source implements paginated Data Grid retrieval (`page` and `pagination.nextPage`), `get_schema.builtInWidgets`, built-in type/option validation and `uncheckedWidgets` for explicitly declared custom types. Use these features only when the installed tool schema exposes them; CI tests the exact published 0.13.3 artifact. Do not infer custom widget validity or browser correctness from a tool pass. Older versions retain the following safeguards.
+
+Authenticated evaluation of the plugin against MCP 0.13.1, with negative probes repeated at 0.13.2, reported the following upstream issues. Track fixes in [AbsoluteUI issue #1](https://github.com/kasadara-labs/AbsoluteUI/issues/1). The upstream tracker is closed; the following findings describe the older versions, not a claim that 0.13.3 is affected.
 
 | Finding | Required behavior |
 |---|---|

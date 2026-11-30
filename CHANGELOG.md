@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - Integration release candidate
+
+- Target published AbsoluteUI 0.13.3 across the supported Node/OS matrix; preserve baseline checks for 0.13.1 and 0.13.2.
+- Add real protocol regressions for pagination, dashboard catalog and negative validation, custom widget scope, Angular diagnostics, root API and form/alert metadata.
+- Keep release acceptance pending actual CI, targeted authenticated behavior and owner review.
+
 
 - Document evaluated upstream MCP limitations; strengthen dashboard, grid, theme and form workflow verification guidance. Track upstream fixes separately.
 
