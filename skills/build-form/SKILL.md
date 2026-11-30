@@ -16,3 +16,7 @@ description: Implement or review enterprise forms, field validation, dynamic fie
 ## Specialized procedure
 
 Identify field types, constraints, conditional visibility, submission, and server validation. Discover form, schema-form, form-builder and field options rather than assuming availability. Verify value and event contracts and Angular forms integration with `get_angular`. Include labels, error association, focus on errors, keyboard support, pending submission, dirty state and safe date/time handling. Keep secrets and personal values out of validator inputs. Test valid, invalid and server-rejected submissions.
+
+### Form validation caveats
+
+On MCP 0.13.1 and 0.13.2, multi-word quoted Angular attribute values may generate false unknown-input diagnostics. Preserve meaningful accessible labels; distinguish real compiler errors from heuristic warnings. Check FormSubmitDetail against installed public types: do not assume the documented abort signal exists. Verify application-side cancellation, pending submission and double-submit handling where required.

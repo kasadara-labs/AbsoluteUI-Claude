@@ -55,6 +55,20 @@ For diagnostics run `node /absolute/path/to/absoluteui-claude/scripts/resolve-mc
 
 Run `npm run verify` in the plugin repository. For a real MCP smoke test, run `node /absolute/path/to/absoluteui-claude/scripts/smoke-mcp.mjs` from a consuming project with the real MCP installed and a supported Node version. It initializes the actual server and checks the documented tools, prompts and resources. Also run `claude plugin validate /absolute/path/to/absoluteui-claude` with a current CLI and exercise the evaluation cases in `docs/evaluations.md`. The CI workflow checks structure and launcher tests on Windows, macOS and Linux. The Foundation integration workflow runs on pull requests and can also be dispatched manually. It verifies the exact published MCP package and lockfile integrity, executes the real protocol smoke on the supported Node/OS matrix, then independently validates and exercises the extracted archive using the pinned Claude CLI. Use the local smoke test for a private registry. The CLI job uses a temporary configuration and no model credentials; it does not establish authenticated agent behavior. A separate job compiles hand-written native TypeScript and strict Angular template fixtures against the published packages. These fixtures do not certify generated applications; see `docs/evaluations.md` for signed-in behavioral testing. The packaging script writes a deterministic ZIP and SHA-256 digest to `dist/`. The release candidate must not be represented as certified until these gates pass. See `docs/release-gates.md` for required pre-release checks.
 
+## Known MCP limitations and workarounds
+
+Authenticated evaluation of the plugin against MCP 0.13.1, with negative probes repeated at 0.13.2, reported the following upstream issues. Track fixes in [AbsoluteUI issue #1](https://github.com/kasadara-labs/AbsoluteUI/issues/1). This plugin guidance mitigates, but does not repair, the upstream defects.
+
+| Finding | Required behavior |
+|---|---|
+| DEF-005: dashboard widget validation false positives | Treat validate_dashboard success as structural evidence only until negative controls prove widget coverage. Independently verify every widget type and its full option contract with the installed registry; report unverified checks. |
+| DEF-003: oversized Data Grid APIs omitted | Read matching installed public declarations and referenced types; run strict compilation. Do not invent APIs or silently substitute components. |
+| DEF-001: multi-word Angular attribute diagnostics | Preserve accessible labels; confirm findings with strict Angular compilation rather than suppressing diagnostics wholesale. |
+| DEF-006: incomplete widget discovery | Verify registered types and complete option contracts locally; builder optionFields is only a subset. |
+| DEF-007: theme completeness | Use supported theme derivation and verify registration at runtime. |
+
+The named versions are affected; do not assume future versions have the same defects or that a version bump fixes them. Verify the actual installed artifact with positive and negative controls. All skills and agents must distinguish heuristic, compiler, runtime and unverified evidence.
+
 ## References
 
 - https://github.com/kasadara-labs/AbsoluteUI/tree/main/packages/mcp

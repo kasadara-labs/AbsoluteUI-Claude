@@ -16,3 +16,7 @@ description: Create or review schema-driven dashboards, widgets, charts and KPI 
 ## Specialized procedure
 
 Retrieve `get_schema` and relevant dashboard and chart APIs. Define KPI meaning, data units, intervals, permission scope and responsive layout. Construct the dashboard using the retrieved schema; call `validate_dashboard` with its discovered input shape and correct all reported errors. Never silently invent widget types or chart options. Test empty series, large values, resize, layout persistence if supported and accessible alternatives to visual-only data.
+
+### Mandatory independent widget validation
+
+MCP 0.13.1 and 0.13.2 can report valid:true for unknown widget types and invalid widget options. Treat validate_dashboard as structural evidence only. Discover registered types and full option contracts from matching installed public APIs and types. The caller-supplied widgetTypes enum and builder optionFields are not authoritative inventories. In an isolated local fixture, use verified public registry initialization and per-widget checkOptions (or documented equivalent), without contacting data sources or reading secrets. Check all widget types and options, including charts/tables, and distinguish custom widgets. Never claim full dashboard validity without this evidence. If checks cannot run, state widget validity is unverified. Test later versions with negative controls before relying on their validator alone.

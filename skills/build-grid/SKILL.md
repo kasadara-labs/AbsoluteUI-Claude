@@ -16,3 +16,7 @@ description: Implement data tables, grids, filtering, sorting, editing, paginati
 ## Specialized procedure
 
 Compare data-table and data-grid against documented capabilities. Confirm row identity, column definitions, data loading mode and supported sort/filter/edit/export contracts with component APIs. Choose server-side operations where appropriate. Avoid fetching all records for large datasets; verify virtualization and export limitations. Preserve keyboard navigation, accessible headers, empty/error states and safe cell rendering. Test stable sorting, pagination, selection and edit conflicts.
+
+### Oversized Data Grid documentation
+
+MCP 0.13.1 and 0.13.2 may omit AuiDataGrid even when its declaration is selected, or truncate the native options section. Retrieve matching installed public entry-point declarations for @absoluteui/angular/data-grid or @absoluteui/components/data-grid and referenced public types, then run strict template/type compilation. Do not substitute Data Table merely because the MCP response is incomplete; select by requirements and verified capabilities. If matching evidence is unavailable, disclose the gap and do not fabricate signatures.
