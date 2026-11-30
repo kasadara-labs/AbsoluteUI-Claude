@@ -16,3 +16,7 @@ description: Review AbsoluteUI application security, CSP, Trusted Types, safe re
 ## Specialized procedure
 
 Consult the security guide and matching API. Review untrusted HTML, dynamic URLs, unsafe DOM sinks, template injection, storage of sensitive information, logs and server authorization. Do not relax CSP or sanitizer allowlists to make an example work. Never send secrets to an MCP or log payloads. Report file/line, exploitability context, impact, and mitigations; avoid claiming penetration-test coverage.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.

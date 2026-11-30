@@ -16,3 +16,7 @@ description: Build or extend an AbsoluteUI Angular or native TypeScript applicat
 ## Specialized procedure
 
 Map requirements to application shell, navigation, routing, data boundaries, and UI components. Consult `get_setup` and relevant guides first. Choose Angular wrappers only where the installed Angular API supports them; otherwise verify native controller lifecycle and cleanup. Plan feature slices and loading, empty, error, unauthorized, and offline states. Build the smallest vertical slice before expanding. Keep server authorization separate from visual entitlements. Test keyboard and mobile layouts.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.

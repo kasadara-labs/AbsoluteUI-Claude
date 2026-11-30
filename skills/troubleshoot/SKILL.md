@@ -16,3 +16,7 @@ description: Diagnose AbsoluteUI configuration, rendering, Angular integration, 
 ## Specialized procedure
 
 Collect the exact error, minimal reproduction, versions, import paths, theme configuration and environment. Use `search_docs`, relevant guides, component APIs and local declarations to form hypotheses. Test one cause at a time and distinguish confirmed root cause from suspected causes. Avoid speculative broad rewrites or suppressing compiler errors. Provide a minimal fix, verification steps and remaining unknowns.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.

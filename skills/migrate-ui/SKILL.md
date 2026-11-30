@@ -16,3 +16,7 @@ description: Plan or implement migration from an existing UI library to Absolute
 ## Specialized procedure
 
 Inventory actual existing components and dependencies; map each to documented AbsoluteUI alternatives. Flag gaps, changes to forms, styles, accessibility and data contracts. Propose incremental migration with rollback points. Preserve tests and user behavior, avoid broad dependency removals, and do not claim one-to-one mappings without evidence. Implement only authorized slices and compare behavior before removing legacy code.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.

@@ -16,3 +16,7 @@ description: Plan or apply an AbsoluteUI version upgrade and identify breaking c
 ## Specialized procedure
 
 Read installed manifests and lockfile, identify exact target release, and consult verified upstream release notes and APIs for both versions where available. Keep all AbsoluteUI packages and MCP aligned; do not assume semver compatibility before 1.0. Explain registry and lockfile changes, compatibility gaps and rollback. Only change dependencies when requested. Re-run checks on affected workspaces; do not claim compatibility for versions not examined.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.

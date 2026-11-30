@@ -16,3 +16,7 @@ description: Audit AbsoluteUI interfaces for keyboard, focus, screen reader, con
 ## Specialized procedure
 
 Identify interactive controls and check the component accessibility guidance. Audit accessible names, label associations, roles, focus order/return, modal trapping, keyboard interaction, error announcements, contrast and zoom/reflow. Use existing accessibility tests or browser tooling if available. Automated checks alone cannot establish WCAG conformance; list manual test cases and untested criteria. Do not claim certification.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.

@@ -16,3 +16,7 @@ description: Recommend verified AbsoluteUI components for a specific interaction
 ## Specialized procedure
 
 Use `list_components` and `search_docs`; retrieve each candidate with `get_component`. Compare requirements, documented capabilities, accessibility, data volume, and integration cost. Distinguish built-in support, composition, and unsupported functionality. Return a decision table and an evidence-based recommendation with alternatives, not speculative API signatures.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.
