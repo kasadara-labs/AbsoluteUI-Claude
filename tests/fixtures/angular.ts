@@ -12,7 +12,7 @@ import {AuiTextInput} from '@absoluteui/angular/text-input';
   imports: [ReactiveFormsModule, AuiButton, AuiTextInput],
   template: `
     <form (ngSubmit)="save()">
-      <aui-text-input label="Employee name" [formControl]="employeeName" [required]="true"></aui-text-input>
+      <aui-text-input label="Employee name" [description]="'Your legal name > nickname'" [formControl]="employeeName" [required]="true"></aui-text-input>
       <button auiButton type="submit" variant="primary" [disabled]="employeeName.invalid">Save employee</button>
     </form>
   `,

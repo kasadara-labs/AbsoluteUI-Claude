@@ -56,10 +56,16 @@ export async function regression133(call, expectError) {
   console.log('PASS complete paginated Data Grid options and Angular declarations');
 
   const run=(code,framework)=>call('validate_usage',{code,framework});
-  const template="import { Component } from '@angular/core';\n@Component({ template: `<form auiForm><aui-text-input label=\"Full name\" [hint]=\"'Your legal name > nickname'\" name=full></aui-text-input><aui-text-input lable=\"x\"></aui-text-input><aui-select label=\"Team\"></aui-select><button auiButton>Save</button></form>` })\nexport class A {}";
+  const template="import { Component } from '@angular/core';\n@Component({ template: `<form auiForm><aui-text-input label=\"Full name\" [description]=\"'Your legal name > nickname'\" name=full></aui-text-input><aui-select label=\"Team\"></aui-select><button auiButton>Save</button></form>` })\nexport class A {}";
   const usage=await run(template,'angular');
-  assert.ok(usage.diagnostics.some(d=>d.rule==='unknown-input'&&d.message.includes("'lable'")));
-  assert.ok(!usage.diagnostics.some(d=>d.rule==='unknown-input'&&/'(Full|name|legal|nickname)'/.test(d.message)));
+  assert.equal(usage.summary.errors,0,JSON.stringify(usage.diagnostics));
+  assert.ok(!usage.diagnostics.some(d=>d.rule==='unknown-input'),JSON.stringify(usage.diagnostics));
+  for(const bad of [template.replace('label="Full name"','lable="Full name"'),template.replace('label="Full name"','[lable]="\'Full name\'"')]){
+    assert.notEqual(bad,template);
+    const negative=await run(bad,'angular');
+    const unknown=negative.diagnostics.filter(d=>d.rule==='unknown-input');
+    assert.ok(unknown.length>0&&unknown.every(d=>d.message.includes("'lable'")),JSON.stringify(negative.diagnostics));
+  }
   for(const name of ['form','text-input','select','button'])assert.ok(usage.componentsUsed.includes(name),name);
   const wrong=await run("import { Button } from '@absoluteui/components/button';\nconst b = Button.create(host, { text: 'Save', variant: 'primary' });",'ts');
   assert.ok(wrong.diagnostics.some(d=>d.rule==='argument-order'));assert.ok(!wrong.diagnostics.some(d=>d.rule==='unknown-option'));
