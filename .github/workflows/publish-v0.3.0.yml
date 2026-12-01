@@ -1,0 +1,97 @@
+name: Publish AbsoluteUI-Claude v0.3.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v0.3.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-absoluteui-v0.3.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'kasadara-labs/AbsoluteUI-Claude' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      RELEASE_SHA: ae977c9d707cdec18f418f7c88389507a0cf409b
+      INTEGRATION_SHA: 64c3d5587289b05da23e56af2c3e93a069c8e357
+      PACKAGE_RUN: '46593989449'
+      INTEGRATION_RUN: '46592607415'
+      ARTIFACT_ID: '15460881509'
+      TAG: v0.3.0
+      EXPECTED_SHA256: 1b7abc99007dd3b0f61f25fa3da44f4aafa5da69ed53255c46d40a053be64c7d
+      GH_REPO: kasadara-labs/AbsoluteUI-Claude
+    steps:
+      - name: Verify approved commit and immutable release package; publish once
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Do not execute or rebuild any code from the artifact.
+          test "$(gh api "repos/$GH_REPO/actions/runs/$PACKAGE_RUN" --jq '.conclusion + ":" + .head_sha')" = "success:$RELEASE_SHA"
+          test "$(gh api "repos/$GH_REPO/actions/runs/$INTEGRATION_RUN" --jq '.conclusion + ":" + .head_sha')" = "success:$INTEGRATION_SHA"
+          test "$(gh api "repos/$GH_REPO/git/commits/$RELEASE_SHA" --jq '.tree.sha')" = "$(gh api "repos/$GH_REPO/git/commits/$INTEGRATION_SHA" --jq '.tree.sha')"
+          test "$(gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID" --jq '.workflow_run.head_sha + ":" + (.expired | tostring) + ":" + .name')" = "$RELEASE_SHA:false:absoluteui-claude-candidate"
+          # Refuse to modify, overwrite, or publish an existing release or tag.
+          existing="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name == "v0.3.0") | .id')"
+          test -z "$existing"
+          existing_tag="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[] | select(.ref == "refs/tags/v0.3.0") | .object.sha')"
+          test -z "$existing_tag"
+          cd "$(mktemp -d)"
+          gh run download "$PACKAGE_RUN" --name absoluteui-claude-candidate
+          ZIP=absoluteui-claude-0.3.0.zip
+          CHECKSUM="$ZIP.sha256"
+          test -f "$ZIP"
+          test -f "$CHECKSUM"
+          test ! -L "$ZIP"
+          test ! -L "$CHECKSUM"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$ZIP" | cmp - "$CHECKSUM"
+          sha256sum --check --strict "$CHECKSUM"
+          cat > release-notes.md <<'NOTES'
+          ## AbsoluteUI for Claude — v0.3.0
+
+          First public release of the local Claude Code plugin by Kasadara Technology Solutions Pvt Ltd (Apache-2.0).
+
+          - 12 specialized development skills, 5 specialist agents, and version-matched local MCP integration (13 tools, 6 prompts with AbsoluteUI 0.13.3).
+          - Native TypeScript and Angular workflows for forms, grids, dashboards, theming, review, migration, upgrades and troubleshooting.
+          - Complete Data Grid API pagination and built-in dashboard widget discovery and validation; custom widget options are explicitly unchecked.
+          - No automatic dependency installation or shell execution by the launcher; no additional runtime dependencies declared by the plugin.
+
+          ### Install
+
+          Install the exact matching @absoluteui/mcp version in the consuming project using an approved registry. For 0.13.3:
+
+          ~~~sh
+          npm install --save-dev --save-exact @absoluteui/mcp@0.13.3
+          claude plugin marketplace add kasadara-labs/AbsoluteUI-Claude
+          claude plugin install absoluteui@kasadara-absoluteui
+          ~~~
+
+          For the exact released source, extract the attached ZIP and use Claude Code's --plugin-dir option from your consuming project.
+
+          ### Verification and scope
+
+          - Published-package regression tests, strict TypeScript and Angular compilation, Claude CLI lifecycle and Windows/Linux/macOS CI passed. Baseline smoke also passed for upstream 0.13.1 and 0.13.2.
+          - Maintainer confirmed interactive checks passed. Independent detailed replay evidence for all 19 previous findings, complete cross-browser and assistive-technology verification, and independent cryptographic supply-chain provenance certification are not established by the available reports.
+          - No claim of accessibility, security or all-defect certification. The launcher is not a sandbox; install only trusted packages and use Claude Code permissions.
+          - This release is local Claude Code integration only; remote MCP, desktop MCPB and Anthropic directory listing are not included.
+
+          Source: ae977c9d707cdec18f418f7c88389507a0cf409b.
+          Verification: https://github.com/kasadara-labs/AbsoluteUI-Claude/actions/runs/46593989449
+          Integration: https://github.com/kasadara-labs/AbsoluteUI-Claude/actions/runs/46592607415
+          Documentation: https://aui.kasadara.com/
+          NOTES
+          # Create a draft with both checked assets, then publish only if the draft matches.
+          gh release create "$TAG" "$ZIP" "$CHECKSUM" --target "$RELEASE_SHA" --title 'AbsoluteUI for Claude — v0.3.0' --notes-file release-notes.md --draft
+          gh release view "$TAG" --json tagName,targetCommitish,isDraft,isPrerelease,assets | jq -e --arg sha "$RELEASE_SHA" --arg tag "$TAG" --arg zip "$ZIP" --arg checksum "$CHECKSUM" '.tagName == $tag and .targetCommitish == $sha and .isDraft and (.isPrerelease | not) and ([.assets[].name] | sort) == ([$zip,$checksum] | sort) and all(.assets[]; .size > 0)'
+          existing_tag="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[] | select(.ref == "refs/tags/v0.3.0") | .object.sha')"
+          test -z "$existing_tag" || test "$existing_tag" = "$RELEASE_SHA"
+          gh release edit "$TAG" --draft=false --latest
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq '.object.sha')" = "$RELEASE_SHA"
+          gh release view "$TAG" --json url,tagName,isDraft,isPrerelease,assets | jq -e '.isDraft == false and .isPrerelease == false and (.assets | length) == 2'
