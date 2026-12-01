@@ -12,3 +12,5 @@ Foundation candidates are not certified releases. Record the exact plugin commit
 - Desktop MCPB: use the verified upstream package plus supported runtime and official MCPB tooling; test packaging and signed/approved distribution before release. Not included in this release.
 
 - Resolve or explicitly restrict and document the two High upstream MCP findings (DEF-005 and DEF-003, [issue #1](https://github.com/kasadara-labs/AbsoluteUI/issues/1)). Repeat negative/positive checks against the actual published artifact and the affected signed-in workflows; structural validity is not widget validity. See `evaluation-disposition.md`.
+
+- For 0.3.0, require passing exact published 0.13.3 regression checks in the integration matrix. Legacy versions receive baseline smoke only; document their known limitations. Custom widget options, browser/AT behavior, full overload resolution, and remaining upstream runtime findings are separate checks.

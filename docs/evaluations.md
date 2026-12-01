@@ -37,3 +37,16 @@ Record PASS, FAIL, or NOT RUN for each required scenario. Do not conflate CLI va
 - Independently reject unknown dashboard types and bogus widget options; report unverified custom types.
 - Preserve meaningful multi-word Angular labels; cross-check diagnostics with strict template compilation.
 - Derive a complete theme, register it and verify rendering separately.
+
+## Targeted 0.13.3 signed-in re-evaluation (v0.3.0 candidate)
+
+Run on an exact aligned 0.13.3 consumer installation with a clean plugin checkout. Confirm /mcp connected, record exact versions, run npm run test:integration from the appropriate consuming project as documented in README, and execute these cases in fresh sessions. Repeat each nondeterministic generation/review case at least three times. Do not reuse or disclose actual customer data.
+
+- Build a real Angular Data Grid (not Data Table) with server paging, sorting, stable row IDs, filters and accessible empty/error states. Record paginated get_angular/get_component calls and compile strict templates.
+- Build a dashboard using retrieved builtInWidgets; demonstrate valid built-ins, rejected unknown type, rejected invalid options and explicit uncheckedWidgets for a verified custom type. Validate custom options independently; run browser tests where applicable.
+- Build a reactive Angular form with multi-word static/bound labels; verify component detection, genuine invalid input rejection, FormSubmitDetail values-only contract, and actual compiler outcomes.
+- Review a wrong Button.create signature, a valid signature, and an unsupported import. Verify actionable diagnostics, no fabricated APIs, and independent compilation.
+- Derive and register a complete theme; verify native CSS setup compiles and test real browser behavior separately.
+- Exercise cancellation/restart and missing MCP in separate sessions; report unrun checks honestly. Prior user confirmed connection restored; this does not establish all TUI lifecycle checks.
+
+Record PASS/FAIL/BLOCKED/NOT RUN, redacted evidence, actual command exits, and remaining release blockers. No automatic publication or production certification.

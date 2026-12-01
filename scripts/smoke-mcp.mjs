@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {regression133} from './regression-0133.mjs';
 
 const expectedVersion=resolveMcp(process.env.CLAUDE_PROJECT_DIR || process.cwd()).version;
 const child=spawn(process.execPath,[fileURLToPath(new URL('./resolve-mcp.mjs',import.meta.url))],{stdio:['pipe','pipe','inherit'],env:process.env});
@@ -47,7 +48,7 @@ async function call(name,args) {
   return result.structuredContent;
 }
 try {
-  const init=await send('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'absoluteui-plugin-smoke',version:'0.2.0'}});
+  const init=await send('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'absoluteui-plugin-smoke',version:'0.3.0'}});
   assert.equal(init.protocolVersion,'2025-11-25');
   assert.equal(init.serverInfo.version,expectedVersion);
   child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
@@ -80,6 +81,12 @@ try {
   const malformed=await send('tools/call',{name:'search_docs',arguments:{}});
   assert.equal(malformed.isError,true,'Required input must be validated');
 
+  if(expectedVersion==='0.13.3')await regression133(call,async(name,args,pattern)=>{
+    const r=await send('tools/call',{name,arguments:args});
+    assert.equal(r.isError,true,JSON.stringify(r));
+    assert.match(r.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'),pattern);
+  });
+  else console.log('0.13.3-specific regressions not executed for '+expectedVersion+'; baseline only');
   const {prompts}=await send('prompts/list');
   for(const name of ['build_form','add_data_grid','build_dashboard','choose_component','review_accessibility','theme_app'])assert.ok(prompts.some(p=>p.name===name),`Missing prompt ${name}`);
   const {resources}=await send('resources/list');

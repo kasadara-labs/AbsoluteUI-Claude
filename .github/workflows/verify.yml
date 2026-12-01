@@ -1,14 +1,23 @@
 name: Verify plugin
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-plugin-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [macos-latest, ubuntu-latest, windows-latest]
         node: ['22.22.3', '24.15.0']
     runs-on: ${{ matrix.os }}
     steps:

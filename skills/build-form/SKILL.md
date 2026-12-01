@@ -20,3 +20,7 @@ Identify field types, constraints, conditional visibility, submission, and serve
 ### Form validation caveats
 
 On MCP 0.13.1 and 0.13.2, multi-word quoted Angular attribute values may generate false unknown-input diagnostics. Preserve meaningful accessible labels; distinguish real compiler errors from heuristic warnings. Check FormSubmitDetail against installed public types: do not assume the documented abort signal exists. Verify application-side cancellation, pending submission and double-submit handling where required.
+
+## Version-aware MCP capabilities
+
+On an installed MCP version exposing the 0.13.3 tool schemas, use get_component with one section and get_angular with one declaration; follow pagination.nextPage to retrieve all relevant pages, preserving order. For dashboard generation or review, retrieve get_schema.builtInWidgets and validate_dashboard; treat uncheckedWidgets as unverified custom-widget options, not a full pass. Declare customWidgetTypes only when verified from the consuming application's registry. Use the installed public types, real compiler, and runtime tests where applicable. Older 0.13.1/0.13.2 limitations remain: use installed public declarations for omitted Data Grid members, independently check dashboard widget contracts, and cross-check false Angular diagnostics without weakening accessibility. Later versions require capability discovery; never infer behavior from a version number alone.

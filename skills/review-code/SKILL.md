@@ -16,3 +16,7 @@ description: Review AbsoluteUI implementations for incorrect APIs, version drift
 ## Specialized procedure
 
 Read the requested diff or files and identify the version and component imports. Cross-check names, options, events, CSS and lifecycle against matching MCP and local declarations. Run `validate_usage` on sanitized snippets. Separate confirmed defects from hypotheses. Return severity, file/line, evidence, impact and smallest safe fix. Do not edit unless asked.
+
+## Version-aware MCP capabilities
+
+Discover the installed tool schemas. Where 0.13.3 capabilities are exposed, retrieve all relevant API pages via pagination.nextPage (select one section or declaration); use get_schema.builtInWidgets and validate_dashboard for dashboard work, explicitly reporting uncheckedWidgets as unverified custom options. Only declare customWidgetTypes verified in the application. Retain matching local type/compile/runtime checks. For older 0.13.1/0.13.2, see README limitations: do not invent omitted Data Grid APIs, independently validate widget contracts, and preserve multi-word accessible labels despite heuristic warnings. Verify capabilities in later versions rather than assuming behavior from version numbers.
