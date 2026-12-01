@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Correct the 0.13.3 Angular regression fixture (QA-001) and separate valid and invalid controls; add strict AOT coverage for a valid bound description.
+- Add all 19 prior defect replay recipes and distinguish deterministic checks from actual signed-in skill and agent evaluation.
+
 ## 0.3.0 - Integration release candidate
 
 - Target published AbsoluteUI 0.13.3 across the supported Node/OS matrix; preserve baseline checks for 0.13.1 and 0.13.2.
